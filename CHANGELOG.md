@@ -8,6 +8,19 @@ The section of a version is used as the release notes of its GitHub release.
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-01
+
+Closes an exfiltration path through `WebFetch` after a prompt injection, redacts cookies and API
+keys in quoted headers, and keeps the node you picked in the team UI's graph.
+
+**Upgrade notes:**
+
+- After untrusted content, `WebFetch` to a host that is not on the allowlist is now denied in
+  enforce mode and put to a human in ask mode. To keep fetching from a host, add it to
+  `[policy] allow_destinations`.
+- Stricter detection: AT-002 and AT-006 now also report such fetches, so a CI gate on these rules
+  that passed before can report findings for the same trace.
+
 ### Changed
 
 - Web UI: the API models live in `ui/src/app/models/` instead of the HTTP service. They are
@@ -56,6 +69,14 @@ The section of a version is used as the release notes of its GitHub release.
   so rustdoc no longer reads them as links or HTML tags.
 - Fixes for lints from clippy's pedantic group: redundant clones, `format!` in loops, closures
   that only call a method.
+
+### Library
+
+- `agent_trace_core::encoding` (`hex`, `unhex`, `percent_encode`).
+- `ToolPolicy::outbound_after_taint_tools`, `PolicyConfig::outbound_after_taint`,
+  `ToolPolicy::{is_outbound_after_taint, is_gated_after_taint}`.
+- Source changes for Rust users: `ToolPolicy` and `PolicyConfig` have new public fields, so
+  struct literals need them (or `..Default::default()`).
 
 ## [1.6.0] - 2026-11-20
 
@@ -525,7 +546,8 @@ First release.
 - CLI commands `demo`, `trace`, `analyze --fail-on`, `explore`, `export` and `import`.
 - CI examples for GitHub Actions, GitLab CI and Jenkins.
 
-[Unreleased]: https://github.com/phr4nky/agent-trace/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/phr4nky/agent-trace/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/phr4nky/agent-trace/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/phr4nky/agent-trace/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/phr4nky/agent-trace/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/phr4nky/agent-trace/compare/v1.3.0...v1.4.0
