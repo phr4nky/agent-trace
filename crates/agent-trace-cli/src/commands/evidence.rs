@@ -134,6 +134,7 @@ pub struct PolicySummary {
     pub privileged: Vec<String>,
     pub outbound: Vec<String>,
     pub allow_destinations: Vec<String>,
+    pub outbound_after_taint: Vec<String>,
 }
 
 #[derive(Debug, Serialize)]
@@ -470,6 +471,7 @@ fn config_summary(
             privileged: scrub_all(&c.policy.privileged),
             outbound: scrub_all(&c.policy.outbound),
             allow_destinations: scrub_all(&c.policy.allow_destinations),
+            outbound_after_taint: scrub_all(&c.policy.outbound_after_taint),
         },
         redaction: RedactionSummary {
             pattern_labels: c
@@ -765,10 +767,12 @@ pub fn markdown(r: &Report) -> String {
     );
     let _ = writeln!(
         o,
-        "- Policy additions: privileged: {}; outbound: {}; allowed destinations: {}",
+        "- Policy additions: privileged: {}; outbound: {}; allowed destinations: {}; \
+         outbound after lower-trust content: {}",
         md_list(&c.policy.privileged),
         md_list(&c.policy.outbound),
-        md_list(&c.policy.allow_destinations)
+        md_list(&c.policy.allow_destinations),
+        md_list(&c.policy.outbound_after_taint)
     );
     let _ = writeln!(
         o,

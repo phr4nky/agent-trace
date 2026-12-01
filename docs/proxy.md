@@ -218,6 +218,7 @@ stderr. A file with unknown keys or wrong types is an error.
 privileged = ["create_*"] # tool names, `*` wildcards
 outbound = ["post_*"]     # tools that send data somewhere; destinations are checked
 allow_destinations = ["hooks.corp.example", "*.corp.example"]  # `*.x` = subdomains of x
+outbound_after_taint = ["fetch"]  # fetch tools: destinations checked after lower-trust content
 
 [proxy]
 mode = "observe"          # or "enforce" or "ask"; --mode overrides it

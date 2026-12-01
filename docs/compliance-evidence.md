@@ -218,7 +218,8 @@ report_version, report_type ("agent-trace-evidence"), generated_at, generated_by
 result ("ok" | "failed"),
 summary        { traces, from_files, from_store, verified, unsigned, failed,
                  not_tamper_evident, events, findings }
-configuration  { source, sha256, policy { privileged, outbound, allow_destinations },
+configuration  { source, sha256, policy { privileged, outbound, allow_destinations,
+                 outbound_after_taint },
                  redaction { pattern_labels, keys }, retention { max_age_days, max_traces },
                  custom_rules, canaries, profiles { <name>: [tools] }, proxy_mode,
                  hooks_mode, hooks_on_error }

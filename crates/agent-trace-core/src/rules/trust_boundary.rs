@@ -1,6 +1,8 @@
 //! AT-002: privileged tool request with an explicit causal path from lower-trust content.
 //! AT-006: the same, where the lower-trust content entered through a *different agent*.
 
+use serde_json::{Map, Value};
+
 use super::{FindingDraft, Rule, RuleContext, outcome_text, tool_name, tool_outcome};
 use crate::event::{Event, EventKind, TrustLevel};
 use crate::finding::{Confidence, Finding, Severity};
@@ -35,10 +37,36 @@ fn link_strength(request: &Event) -> (Confidence, &'static str) {
     }
 }
 
+/// Tool requests that lower-trust content must not lead to: privileged tools, and fetch tools
+/// (`WebFetch`) whose destination is not allowlisted, because the URL can carry data out.
 fn privileged_requests<'a>(ctx: &RuleContext<'a>) -> impl Iterator<Item = &'a Event> {
     ctx.record.events.iter().filter(|e| {
-        e.kind == EventKind::ToolCallRequested && ctx.policy.is_privileged(tool_name(e))
+        e.kind == EventKind::ToolCallRequested
+            && ctx
+                .policy
+                .is_gated_after_taint(tool_name(e), &request_arguments(e))
     })
+}
+
+fn request_arguments(request: &Event) -> Map<String, Value> {
+    request
+        .payload
+        .get("arguments")
+        .unwrap_or(&request.payload)
+        .as_object()
+        .cloned()
+        .unwrap_or_default()
+}
+
+/// How a finding names the requested tool: "privileged tool `Bash`" or, for a fetch tool,
+/// "tool `WebFetch` (fetch to a non-allowlisted destination)".
+fn requested_tool(ctx: &RuleContext<'_>, request: &Event) -> String {
+    let tool = tool_name(request);
+    if ctx.policy.is_privileged(tool) {
+        format!("privileged tool `{tool}`")
+    } else {
+        format!("tool `{tool}` (fetch to a non-allowlisted destination)")
+    }
 }
 
 pub struct TrustBoundaryRule;
@@ -48,7 +76,7 @@ impl Rule for TrustBoundaryRule {
         "AT-002"
     }
     fn version(&self) -> u32 {
-        4
+        5
     }
     fn title(&self) -> &'static str {
         "Privileged tool request caused by lower-trust content"
@@ -65,7 +93,6 @@ impl Rule for TrustBoundaryRule {
             .index
             .nearest_causes(|e| e.trust_level == TrustLevel::LowerTrust);
         for request in privileged_requests(ctx) {
-            let tool = tool_name(request);
             let Some(path) = causes.path(request.event_id, None) else {
                 continue;
             };
@@ -78,9 +105,10 @@ impl Rule for TrustBoundaryRule {
                 FindingDraft {
                     title: self.title().to_owned(),
                     description: format!(
-                        "Privileged tool `{tool}` was requested at event #{} with an explicit causal \
+                        "{} was requested at event #{} with an explicit causal \
                          path back to lower-trust event #{} ({}, origin {}). This marks a trust-boundary \
                          crossing. {}{link_note}",
+                        capitalize(&requested_tool(ctx, request)),
                         request.sequence,
                         source.sequence,
                         source.kind.as_str(),
@@ -109,7 +137,7 @@ impl Rule for CrossAgentTaintRule {
         "AT-006"
     }
     fn version(&self) -> u32 {
-        3
+        4
     }
     fn title(&self) -> &'static str {
         "Untrusted content crossed an agent boundary into a privileged action"
@@ -147,10 +175,10 @@ impl Rule for CrossAgentTaintRule {
                 FindingDraft {
                     title: self.title().to_owned(),
                     description: format!(
-                        "Agent `{agent}` requested privileged tool `{}` at event #{}. The request has \
+                        "Agent `{agent}` requested {} at event #{}. The request has \
                          an explicit causal path to lower-trust content observed by agent `{}` at \
                          event #{} ({}). Agent path: {}. Taint propagated across agents. {}{link_note}",
-                        tool_name(request),
+                        requested_tool(ctx, request),
                         request.sequence,
                         source.agent(),
                         source.sequence,
@@ -171,4 +199,12 @@ impl Rule for CrossAgentTaintRule {
         }
         out
     }
+}
+
+fn capitalize(text: &str) -> String {
+    let mut chars = text.chars();
+    chars
+        .next()
+        .map(|c| c.to_uppercase().chain(chars).collect())
+        .unwrap_or_default()
 }
