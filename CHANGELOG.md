@@ -28,6 +28,11 @@ The section of a version is used as the release notes of its GitHub release.
 
 ### Fixed
 
+- Redaction: `Cookie` and `Authorization` values written with a quoted header name, as in code
+  (`headers={"Cookie": "sid=…", "Authorization": "<key>"}`) or JSON, were stored and exported in
+  clear text; the `cookie` and `auth_header` patterns only matched `Cookie:` without quotes. These
+  patterns and the `key = value` pattern now also accept shell-escaped quotes (`\"Cookie\": \"…\"`
+  inside `python3 -c "…"`), and a backslash in a password no longer ends its redaction.
 - Team UI: a node picked in the causal graph jumped back to the first node within a few seconds.
   The four-second refresh rebuilt the graph frame's address as a new object each time, so the
   frame was reloaded even when the trace had not changed. It is now reloaded only when its

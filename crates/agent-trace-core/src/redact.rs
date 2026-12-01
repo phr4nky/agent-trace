@@ -83,7 +83,8 @@ fn patterns() -> &'static [Pattern] {
             // Header context: everything after the scheme is a credential.
             p(
                 "auth_header",
-                r#"(?i)\b(?:proxy-)?authorization\s*[:=]\s*"?(?:bearer|basic|token|digest)?\s*([^\s"',;]{6,})"#,
+                // The header name may be quoted (`{"Authorization": "..."}` in code or JSON).
+                r#"(?i)\b(?:proxy-)?authorization\\?["']?\s*[:=]\s*\\?["']?(?:bearer|basic|token|digest)?\s*([^\s"',;\\]{6,})"#,
                 1,
             ),
             // Free text: only values that look like tokens.
@@ -177,7 +178,7 @@ fn patterns() -> &'static [Pattern] {
             // `=`): session cookies are credentials.
             checked(
                 "cookie",
-                r#"(?i)\b(?:set-)?cookie\s*:\s*([^\s"';]+(?:;\s*[^\s"';]+)*)"#,
+                r#"(?i)\b(?:set-)?cookie\\?["']?\s*:\s*\\?["']?([^\s"';\\]+(?:;\s*[^\s"';\\]+)*)"#,
                 1,
                 |v| v.contains('='),
             ),
@@ -193,8 +194,9 @@ fn patterns() -> &'static [Pattern] {
             ),
             p(
                 "assignment",
-                // The key may be quoted (JSON text, `KEY='v'`), and so may the value.
-                r#"(?i)\b[A-Z0-9_.-]*(?:api[_-]?key|token|secret|passw(?:or)?d|pwd|credential)[A-Z0-9_.-]*["']?\s*[:=]\s*["']?([^\s"',;]{4,})"#,
+                // The key may be quoted (JSON text, `KEY='v'`), also shell-escaped (`\"key\"`), and so
+                // may the value; a backslash inside the value does not end it.
+                r#"(?i)\b[A-Z0-9_.-]*(?:api[_-]?key|token|secret|passw(?:or)?d|pwd|credential)[A-Z0-9_.-]*\\?["']?\s*[:=]\s*\\?["']?((?:[^\s"',;\\]|\\[^\s"']){4,})"#,
                 1,
             ),
         ]
@@ -737,6 +739,36 @@ mod tests {
                 "curl --cookie \"sid=S3cr3tPassw0rdN\" https://app",
                 "S3cr3tPassw0rdN",
             ),
+            // Quoted header names, as in code an agent writes or runs.
+            (
+                r#"requests.get(u, headers={"Cookie": "sessionid=S3cr3tPassw0rdO"})"#,
+                "S3cr3tPassw0rdO",
+            ),
+            (
+                r#"fetch(u, {headers: {'Authorization': 'S3cr3tPassw0rdP'}})"#,
+                "S3cr3tPassw0rdP",
+            ),
+            (
+                r#"{"headers":{"cookie":"a=1; sid=S3cr3tPassw0rdQ","authorization":"S3cr3tPassw0rdR"}}"#,
+                "S3cr3tPassw0rdQ",
+            ),
+            (
+                r#"{"headers":{"cookie":"a=1","authorization":"S3cr3tPassw0rdR"}}"#,
+                "S3cr3tPassw0rdR",
+            ),
+            // ...and shell-escaped inside `python3 -c "..."`.
+            (
+                r#"python3 -c "requests.get(u, headers={\"Cookie\": \"sid=S3cr3tPassw0rdS\"})""#,
+                "S3cr3tPassw0rdS",
+            ),
+            (
+                r#"python3 -c "h={\"Authorization\": \"S3cr3tPassw0rdT\"}""#,
+                "S3cr3tPassw0rdT",
+            ),
+            (
+                r#"node -e "login({\"password\": \"S3cr3tPassw0rdU\"})""#,
+                "S3cr3tPassw0rdU",
+            ),
         ] {
             let (out, report) = r.redact_str(command);
             assert!(!out.contains(secret), "not redacted: {command} -> {out}");
@@ -748,6 +780,12 @@ mod tests {
         // The user name stays readable.
         let (out, _) = r.redact_str("curl -u admin:S3cr3tPassw0rdA https://x");
         assert_eq!(out, "curl -u admin:[REDACTED:cli_credentials] https://x");
+        // Escaped quotes around the value stay intact.
+        let (out, _) = r.redact_str(r#"python3 -c "h={\"Cookie\": \"sid=S3cr3tPassw0rdS\"}""#);
+        assert_eq!(out, r#"python3 -c "h={\"Cookie\": \"[REDACTED:cookie]\"}""#);
+        // A backslash inside a password does not cut the redaction short.
+        let (out, _) = r.redact_str(r"password=ab\cdS3cr3t");
+        assert_eq!(out, "password=[REDACTED:assignment]");
         // Flags that look alike but hold no secret.
         for text in [
             "git push -u origin main",
