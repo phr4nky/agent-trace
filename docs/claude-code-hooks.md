@@ -54,13 +54,18 @@ see the full text).
 ## Policy
 
 The default policy treats Claude Code's `Bash`, `PowerShell`, `Write`, `Edit`, `MultiEdit` and
-`NotebookEdit` as privileged. Add your own, for example MCP tools, in `[policy]`.
+`NotebookEdit` as privileged. `WebFetch` is an outbound tool once untrusted content reached the
+agent: its URL can carry data out (`https://host/?d=<secret>`), so from then on it may only fetch
+from allowlisted hosts. Add your own, for example MCP tools, in `[policy]` (`privileged`,
+`outbound`, `outbound_after_taint`).
 
 A tool call is denied when:
 
 1. it is a privileged tool and untrusted content from a taint source reached the acting agent
    earlier in the session,
-2. it is an outbound tool and a destination is not on the allowlist, or
+2. it is an outbound tool and a destination is not on the allowlist, or it is a fetch tool
+   (`WebFetch`, `outbound_after_taint`) after untrusted content and its URL is not on the
+   allowlist, or
 3. its arguments carry a [canary token](canaries.md), whatever the tool (for example a decoy key
    from `.env` in a `Bash` command), or
 4. a [profile](#profiles-task-scoped-tools) is active and the tool is not in it.

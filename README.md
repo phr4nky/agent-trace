@@ -790,7 +790,8 @@ agent-trace --config ~/.config/agent-trace/claude-code.toml hook --print-setting
 Each session becomes one live trace. In `enforce` mode, a privileged call such as `Bash` or
 `Write` after untrusted content (by default: WebFetch, WebSearch and MCP tool results) is denied
 before it runs, also when the content reached the main agent through a subagent's report
-(AT-006). In `ask` mode Claude Code asks you instead (`permissionDecision = "ask"`), and the
+(AT-006). After such content, `WebFetch` may only reach allowlisted hosts, because its URL can
+carry data out. In `ask` mode Claude Code asks you instead (`permissionDecision = "ask"`), and the
 trace shows whether the call then ran. With `AGENT_TRACE_PROFILE=read-only` (or
 `hook --profile read-only`) every tool outside the profile is denied. A recorder that fails
 never blocks Claude Code unless you configure it to. Details:

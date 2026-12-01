@@ -12,6 +12,7 @@ Everything adds to the built-in defaults; nothing built in can be switched off.
 privileged = ["create_*"]
 outbound = ["post_*"]
 allow_destinations = ["hooks.corp.example", "*.corp.example"]
+outbound_after_taint = ["mcp__fetch__*"]  # fetch tools checked after lower-trust content
 
 [proxy]                           # agent-trace proxy (see docs/proxy.md)
 mode = "observe"                  # or "enforce" or "ask"
