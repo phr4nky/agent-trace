@@ -50,6 +50,15 @@ Proposals, not commitments; the numbers are for discussion, not an order.
 18. Evidence report from the server: `agent-trace evidence` over all sources of a period, straight
     from the server database
 
+## v1.7.0
+
+- Fetch tools after untrusted content: `WebFetch` and the tools in `[policy] outbound_after_taint`
+  reach only allowlisted hosts once the session has seen lower-trust content; AT-002 and AT-006
+  report the request
+- Redaction of quoted and shell-escaped `Cookie` and `Authorization` headers
+- Web UI: the graph keeps the selected node across refreshes; typed API models and
+  `httpResource`
+
 ## v1.6.0
 
 - Team server and web UI: `agent-trace ship` sends recorded traces (store and forward, a token
