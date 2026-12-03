@@ -8,6 +8,11 @@ The section of a version is used as the release notes of its GitHub release.
 
 ## [Unreleased]
 
+## [1.7.1] - 2026-12-03
+
+Adds instructions for coding agents that work on this repository. The binaries behave as in
+1.7.0.
+
 ### Added
 
 - `AGENTS.md` with instructions for coding agents. It links to and summarizes CONTRIBUTING.md,
@@ -551,7 +556,8 @@ First release.
 - CLI commands `demo`, `trace`, `analyze --fail-on`, `explore`, `export` and `import`.
 - CI examples for GitHub Actions, GitLab CI and Jenkins.
 
-[Unreleased]: https://github.com/phr4nky/agent-trace/compare/v1.7.0...HEAD
+[Unreleased]: https://github.com/phr4nky/agent-trace/compare/v1.7.1...HEAD
+[1.7.1]: https://github.com/phr4nky/agent-trace/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/phr4nky/agent-trace/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/phr4nky/agent-trace/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/phr4nky/agent-trace/compare/v1.4.0...v1.5.0
