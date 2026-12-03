@@ -40,14 +40,14 @@ No Rust toolchain is required on the agent if you use the release binary.
 **Option A: release binary (recommended).** Download it once per workspace and keep it as a cache:
 
 ```bash
-curl -fsSL "https://github.com/phr4nky/agent-trace/releases/download/v1.7.0/agent-trace-v1.7.0-x86_64-unknown-linux-gnu.tar.gz" \
+curl -fsSL "https://github.com/phr4nky/agent-trace/releases/download/v1.7.1/agent-trace-v1.7.1-x86_64-unknown-linux-gnu.tar.gz" \
   | tar -xz -C .agent-trace/bin --strip-components=1
 ```
 
 **Option B: cargo.** Use this when the agent already has Rust:
 
 ```bash
-cargo install --locked --git https://github.com/phr4nky/agent-trace --tag v1.7.0 agent-trace-cli
+cargo install --locked --git https://github.com/phr4nky/agent-trace --tag v1.7.1 agent-trace-cli
 ```
 
 **Option C: Docker agent.** Run the pipeline in a container that has `curl`, then use option A:
