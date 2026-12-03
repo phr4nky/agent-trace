@@ -8,6 +8,11 @@ The section of a version is used as the release notes of its GitHub release.
 
 ## [Unreleased]
 
+### Added
+
+- `AGENTS.md` with instructions for coding agents. It links to and summarizes CONTRIBUTING.md,
+  SECURITY.md and the docs.
+
 ## [1.7.0] - 2026-12-01
 
 Closes an exfiltration path through `WebFetch` after a prompt injection, redacts cookies and API
